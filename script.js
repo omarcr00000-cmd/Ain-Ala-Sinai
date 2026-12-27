@@ -466,12 +466,16 @@ sendReport.addEventListener("click", async () => {
         "تم حفظ البلاغ على هذا الجهاز، جارٍ إرساله إلى قاعدة البيانات...";
 
     let cloudSaved = false;
+    let cloudErrorMessage = "";
 
     try {
         await sendReportToSupabase(report);
         cloudSaved = true;
 
     } catch (error) {
+        cloudErrorMessage =
+            error.message || "لم يتم تحديد سبب الخطأ.";
+
         console.error("Supabase report submission failed:", {
             message: error.message,
             code: error.code,
@@ -494,7 +498,8 @@ sendReport.addEventListener("click", async () => {
             "تم حفظ البلاغ على هذا الجهاز فقط، لكن تعذر إرساله إلى قاعدة البيانات.\n" +
             "رقم البلاغ: " + number + "\n" +
             "رمز المتابعة: " + trackingToken + "\n" +
-            "لم يتم تأكيد وصول البلاغ إلى الخادم، لذلك لن تعمل المتابعة المشتركة لهذا البلاغ حاليًا.";
+            "سبب الخطأ: " + cloudErrorMessage + "\n" +
+            "لم يتم تأكيد وصول البلاغ إلى الخادم.";
     }
 
     reporterName.value = "";
