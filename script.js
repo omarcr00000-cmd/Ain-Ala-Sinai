@@ -6,7 +6,7 @@
 // ======================================
 
 const SUPABASE_URL = "https://gmsjwruqmuscuwrzmlmc.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_ISIr1OfkSm119ZAtO5k35w_m5N";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_ISIr1OfkSm119ZAtO5k35w_m5N_6z5N";
 
 if (!window.supabase) {
     throw new Error("تعذر تحميل مكتبة Supabase. تأكد من وجود رابط المكتبة في index.html قبل script.js.");
