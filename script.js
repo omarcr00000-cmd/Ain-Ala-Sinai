@@ -900,7 +900,7 @@ function updateReportStatus(number, newStatus) {
 }
 
 // ======================================
-// تقييم المناطق - تخزين محلي
+// تقييم المناطق - قاعدة بيانات Supabase
 // ======================================
 
 const submitRating = document.getElementById("submitRating");
@@ -908,7 +908,8 @@ const ratingNotes = document.getElementById("ratingNotes");
 const ratingResult = document.getElementById("ratingResult");
 const ratingsOverview = document.getElementById("ratingsOverview");
 
-submitRating.addEventListener("click", () => {
+// إرسال تقييم جديد إلى قاعدة البيانات
+submitRating.addEventListener("click", async () => {
     const city = ratingCity.value;
     const area = ratingArea.value;
 
@@ -924,68 +925,104 @@ submitRating.addEventListener("click", () => {
         return;
     }
 
-    const ratings = getData("sinaRatings");
+    const stars = Number(selectedRating.value);
 
-    ratings.push({
-        city,
-        area,
-        stars: Number(selectedRating.value),
-        notes,
-        date: new Date().toLocaleDateString("ar-EG")
-    });
-
-    if (!saveData("sinaRatings", ratings)) return;
-
-    ratingResult.textContent =
-        "تم حفظ تقييمك بنجاح، شكرًا لمشاركتك!";
-
-    ratingCity.value = "";
-    fillAreas(ratingCity, ratingArea);
-    selectedRating.checked = false;
-    ratingNotes.value = "";
-
-    renderRatings();
-});
-
-function renderRatings() {
-    ratingsOverview.replaceChildren();
-
-    const ratings = getData("sinaRatings");
-
-    if (!ratings.length) {
-        ratingsOverview.textContent = "لا توجد تقييمات حتى الآن.";
+    if (!Number.isInteger(stars) || stars < 1 || stars > 5) {
+        ratingResult.textContent = "التقييم غير صحيح. اختر من نجمة إلى 5 نجوم.";
         return;
     }
 
-    const grouped = {};
+    submitRating.disabled = true;
+    ratingResult.textContent = "جارٍ إرسال تقييمك إلى قاعدة البيانات...";
 
-    ratings.forEach(rating => {
-        const key = rating.city + " - " + rating.area;
+    try {
+        const { error } = await supabaseClient
+            .from("ratings")
+            .insert({
+                city,
+                area,
+                stars,
+                notes: notes || null
+            });
 
-        if (!grouped[key]) {
-            grouped[key] = { total: 0, count: 0 };
+        if (error) {
+            throw error;
         }
 
-        grouped[key].total += rating.stars;
-        grouped[key].count++;
-    });
+        ratingResult.textContent =
+            "تم إرسال تقييمك إلى قاعدة البيانات بنجاح، شكرًا لمشاركتك!";
 
-    Object.entries(grouped).forEach(([name, data]) => {
-        const average = data.total / data.count;
-        const card = createElement("article", undefined, "rating-card");
+        ratingCity.value = "";
+        fillAreas(ratingCity, ratingArea);
+        selectedRating.checked = false;
+        ratingNotes.value = "";
 
-        card.appendChild(createElement("h3", name));
-        card.appendChild(createElement(
-            "p",
-            "متوسط التقييم: " + average.toFixed(1) + " من 5"
-        ));
-        card.appendChild(createElement(
-            "p",
-            "عدد التقييمات: " + data.count
-        ));
+        await renderRatings();
 
-        ratingsOverview.appendChild(card);
-    });
+    } catch (error) {
+        console.error("Rating submission failed:", error);
+
+        ratingResult.textContent =
+            "تعذر إرسال التقييم إلى قاعدة البيانات. حاول مرة أخرى لاحقًا.";
+
+    } finally {
+        submitRating.disabled = false;
+    }
+});
+
+// عرض متوسط التقييمات المشتركة
+async function renderRatings() {
+    ratingsOverview.replaceChildren();
+    ratingsOverview.textContent = "جارٍ تحميل التقييمات المشتركة...";
+
+    try {
+        const { data, error } = await supabaseClient.rpc(
+            "public_rating_summary"
+        );
+
+        if (error) {
+            throw error;
+        }
+
+        ratingsOverview.replaceChildren();
+
+        if (!Array.isArray(data) || data.length === 0) {
+            ratingsOverview.textContent =
+                "لا توجد تقييمات حتى الآن.";
+            return;
+        }
+
+        data.forEach(rating => {
+            const average = Number(rating.average_stars);
+            const count = Number(rating.total_ratings);
+
+            const card = createElement("article", undefined, "rating-card");
+
+            card.appendChild(createElement(
+                "h3",
+                rating.city + " - " + rating.area
+            ));
+
+            card.appendChild(createElement(
+                "p",
+                "متوسط التقييم: " + average.toFixed(1) + " من 5"
+            ));
+
+            card.appendChild(createElement(
+                "p",
+                "عدد التقييمات: " + count
+            ));
+
+            ratingsOverview.appendChild(card);
+        });
+
+    } catch (error) {
+        console.error("Loading ratings failed:", error);
+
+        ratingsOverview.replaceChildren();
+        ratingsOverview.textContent =
+            "تعذر تحميل التقييمات المشتركة. حاول تحديث الصفحة لاحقًا.";
+    }
 }
 
 // ======================================
@@ -1229,7 +1266,7 @@ document.getElementById("refreshAdmin").addEventListener("click", async () => {
         await renderAdminReports();
         renderMessages();
         renderCampaigns();
-        renderRatings();
+        await renderRatings();
     } finally {
         refreshButton.disabled = false;
     }
