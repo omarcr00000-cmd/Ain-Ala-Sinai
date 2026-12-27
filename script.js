@@ -35,7 +35,13 @@ async function sendReportToSupabase(report) {
         });
 
     if (error) {
-        console.error("Supabase report submission failed:", error);
+        console.error("Supabase report submission failed:", {
+            message: error.message,
+            code: error.code,
+            details: error.details,
+            hint: error.hint
+        });
+
         throw error;
     }
 }
@@ -464,8 +470,15 @@ sendReport.addEventListener("click", async () => {
     try {
         await sendReportToSupabase(report);
         cloudSaved = true;
+
     } catch (error) {
-        console.error("Supabase report submission failed:", error);
+        console.error("Supabase report submission failed:", {
+            message: error.message,
+            code: error.code,
+            details: error.details,
+            hint: error.hint
+        });
+
     } finally {
         sendReport.disabled = false;
     }
