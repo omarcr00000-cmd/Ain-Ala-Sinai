@@ -1,0 +1,365 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="عين على سيناء منصة للمشاركة في حماية البيئة بشمال سيناء والإبلاغ عن المشكلات البيئية.">
+    <title>عين على سيناء</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="site-header">
+    <img src="logo.png" alt="شعار عين على سيناء" class="logo">
+    <h1>عين على سيناء</h1>
+    <p>معًا نحافظ على بيئة شمال سيناء ونصنع مستقبلًا أكثر نظافة وجمالًا.</p>
+</header>
+
+<nav>
+    <a href="#">الرئيسية</a>
+    <a href="#about">عن المنصة</a>
+    <a href="#reports">البلاغات</a>
+    <a href="#campaigns">الحملات</a>
+    <a href="#campaign-archive">أرشيف الحملات</a>
+    <a href="#track-report">متابعة بلاغ</a>
+    <a href="#area-rating">تقييم المناطق</a>
+    <a href="#environment-news">الأخبار</a>
+    <a href="#team">فريق المنصة</a>
+    <a href="#contact">تواصل معنا</a>
+</nav>
+
+<button type="button" class="sidebar-toggle" id="sidebarToggle"
+    aria-label="فتح القائمة الجانبية" aria-expanded="false" aria-controls="sideMenu">☰</button>
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<aside class="side-menu" id="sideMenu" aria-hidden="true">
+    <div class="side-menu-header">
+        <h2>عين على سيناء</h2>
+        <button type="button" class="sidebar-close" id="sidebarClose" aria-label="إغلاق القائمة">×</button>
+    </div>
+    <p class="side-menu-description">معًا نحو بيئة أفضل</p>
+    <a href="#" class="side-menu-link">⌂ الرئيسية</a>
+    <a href="#about" class="side-menu-link">عن المنصة</a>
+    <a href="#reports" class="side-menu-link">البلاغات البيئية</a>
+    <a href="#campaigns" class="side-menu-link">حملات النظافة</a>
+    <a href="#campaign-archive" class="side-menu-link">أرشيف الحملات</a>
+    <a href="#track-report" class="side-menu-link">متابعة بلاغ</a>
+    <a href="#area-rating" class="side-menu-link">تقييم المناطق</a>
+    <a href="#environment-news" class="side-menu-link">أخبار البيئة</a>
+    <a href="#team" class="side-menu-link">فريق المنصة</a>
+    <a href="#contact" class="side-menu-link">تواصل معنا</a>
+    <a href="#admin-panel" class="side-menu-link">لوحة مراجعة البلاغات</a>
+    <div class="side-menu-footer">بيئتنا مسؤوليتنا جميعًا</div>
+</aside>
+
+<section class="hero">
+
+    <div class="hero-content">
+
+        <!-- نجوم الزينة في الواجهة الرئيسية -->
+        <div class="hero-stars" aria-hidden="true">
+            <span class="star star-one">✦</span>
+            <span class="star star-two">✧</span>
+            <span class="star star-three">✦</span>
+            <span class="star star-four">✧</span>
+            <span class="star star-five">✦</span>
+            <span class="star star-six">✧</span>
+            <span class="star star-seven">✦</span>
+            <span class="star star-eight">✧</span>
+        </div>
+
+        <h2>بيئتنا مسؤوليتنا جميعًا</h2>
+        <p>عين على سيناء... صوتك لحماية بيئتك. شارك في رصد المشكلات البيئية وساهم في جعل شمال سيناء أكثر نظافة وجمالًا.</p>
+
+        <div class="hero-buttons">
+            <a href="#reports" class="hero-button">✉ أرسل بلاغًا بيئيًا</a>
+            <a href="#track-report" class="hero-button secondary-button">🔎 تابع بلاغك</a>
+        </div>
+    </div>
+</section>
+
+<div class="welcome-strip" aria-label="رسالة ترحيبية">
+    <div class="welcome-strip-content">
+        <span>🌿 معًا نحافظ على نظافة شمال سيناء</span>
+        <span>♻ مشاركتك تصنع الفرق</span>
+        <span>🌱 بيئة أفضل لمستقبل أفضل</span>
+        <span>🌍 بيئتنا مسؤوليتنا جميعًا</span>
+    </div>
+</div>
+
+<section id="about">
+    <h2>عن منصة عين على سيناء</h2>
+    <p>منصة تهدف إلى الحفاظ على البيئة في شمال سيناء، من خلال مشاركة المواطنين في الإبلاغ عن المشكلات البيئية والمساعدة في تحسين مناطقنا.</p>
+
+    <div class="feature-grid">
+        <article class="feature-card">
+            <h3>📢 الإبلاغ</h3>
+            <p>إرسال بلاغات عن المشكلات البيئية.</p>
+        </article>
+        <article class="feature-card">
+            <h3>♻ المشاركة</h3>
+            <p>متابعة حملات النظافة والتجميل.</p>
+        </article>
+        <article class="feature-card">
+            <h3>🌱 التقييم</h3>
+            <p>تقييم مستوى النظافة في المناطق.</p>
+        </article>
+    </div>
+</section>
+
+<section id="reports">
+    <h2>البلاغات البيئية</h2>
+    <p>ساهم معنا في الإبلاغ عن المشكلات البيئية في منطقتك. ستظهر البلاغات في قائمة المراجعة قبل اعتمادها.</p>
+
+    <label for="reporterName">الاسم (اختياري):</label>
+    <input type="text" id="reporterName" placeholder="اكتب اسمك أو اسمًا مستعارًا" maxlength="60">
+
+    <label for="problemType">نوع المشكلة:</label>
+    <select id="problemType">
+        <option value="">اختر نوع المشكلة</option>
+        <option value="تراكم القمامة">تراكم القمامة</option>
+        <option value="نقص الأشجار">نقص الأشجار</option>
+        <option value="تلوث البيئة">تلوث البيئة</option>
+        <option value="أخرى">أخرى</option>
+    </select>
+
+    <label for="problemDescription">وصف المشكلة:</label>
+    <textarea id="problemDescription" placeholder="اكتب تفاصيل المشكلة هنا" maxlength="1000"></textarea>
+
+    <label for="reportImage">صورة المشكلة (اختياري):</label>
+    <input type="file" id="reportImage" accept="image/*">
+    <div id="reportImagePreview" class="image-preview"></div>
+
+    <div class="location-box">
+        <label for="location">اختر المدينة:</label>
+        <select id="location">
+            <option value="">اختر المدينة</option>
+            <option value="العريش">العريش</option>
+            <option value="بئر العبد">بئر العبد</option>
+            <option value="الشيخ زويد">الشيخ زويد</option>
+            <option value="رفح">رفح</option>
+            <option value="الحسنة">الحسنة</option>
+            <option value="نخل">نخل</option>
+        </select>
+
+        <label for="area">اختر المنطقة:</label>
+        <select id="area">
+            <option value="">اختر المنطقة</option>
+        </select>
+    </div>
+
+    <button type="button" id="sendReport">إرسال البلاغ</button>
+    <p id="reportFormResult" class="result-message" aria-live="polite"></p>
+</section>
+
+<section id="campaigns">
+    <h2>حملات النظافة والتجميل</h2>
+    <p>نؤمن أن الحفاظ على نظافة مدن ومناطق شمال سيناء مسؤولية مشتركة، وأن المشاركة المجتمعية تساعد في تحسين البيئة والمظهر الحضاري.</p>
+    <p>يمكن عرض الحملات التي يتم تسجيلها من خلال لوحة إدارة المنصة في هذا القسم.</p>
+    <div id="campaignsContainer" class="card-grid"></div>
+</section>
+
+<section id="campaign-archive">
+    <h2>أرشيف الحملات</h2>
+    <p>سجل الحملات التي تم الانتهاء منها وتوثيق نتائجها.</p>
+    <div id="campaignArchive" class="card-grid"></div>
+</section>
+
+<section id="track-report">
+    <h2>متابعة بلاغ</h2>
+    <p>أدخل رقم البلاغ الخاص بك لمعرفة آخر حالة مسجلة له.</p>
+
+    <label for="reportNumber">رقم البلاغ:</label>
+    <input type="text" id="reportNumber" placeholder="مثال: SIN-123456">
+
+    <button type="button" id="trackButton">متابعة البلاغ</button>
+    <div id="trackResult" class="result-message" aria-live="polite"></div>
+</section>
+
+<section id="report-details">
+    <h2>تفاصيل البلاغ</h2>
+    <p>تظهر هنا تفاصيل البلاغ عند اختياره من لوحة المراجعة أو عند البحث عنه.</p>
+    <div id="reportDetailsContent" class="details-card">لم يتم اختيار بلاغ حتى الآن.</div>
+</section>
+
+<section id="area-rating">
+    <h2>تقييم المناطق بعد حملات النظافة</h2>
+    <p>شاركنا رأيك في مستوى النظافة بمنطقتك بعد تنفيذ حملات النظافة والتجميل.</p>
+
+    <label for="ratingCity">اختر المدينة:</label>
+    <select id="ratingCity">
+        <option value="">اختر المدينة</option>
+        <option value="العريش">العريش</option>
+        <option value="بئر العبد">بئر العبد</option>
+        <option value="الشيخ زويد">الشيخ زويد</option>
+        <option value="رفح">رفح</option>
+        <option value="الحسنة">الحسنة</option>
+        <option value="نخل">نخل</option>
+    </select>
+
+    <label for="ratingArea">اختر المنطقة:</label>
+    <select id="ratingArea">
+        <option value="">اختر المنطقة</option>
+    </select>
+
+    <p>قيّم مستوى النظافة:</p>
+
+    <div class="ratingStars">
+        <label><input type="radio" name="cleanlinessRating" value="1"> ⭐</label>
+        <label><input type="radio" name="cleanlinessRating" value="2"> ⭐⭐</label>
+        <label><input type="radio" name="cleanlinessRating" value="3"> ⭐⭐⭐</label>
+        <label><input type="radio" name="cleanlinessRating" value="4"> ⭐⭐⭐⭐</label>
+        <label><input type="radio" name="cleanlinessRating" value="5"> ⭐⭐⭐⭐⭐</label>
+    </div>
+
+    <label for="ratingNotes">ملاحظاتك (اختياري):</label>
+    <textarea id="ratingNotes" placeholder="اكتب رأيك أو ملاحظاتك عن المنطقة" maxlength="500"></textarea>
+
+    <button type="button" id="submitRating">إرسال التقييم</button>
+    <p id="ratingResult" class="result-message" aria-live="polite"></p>
+    <div id="ratingsOverview" class="card-grid"></div>
+</section>
+
+<section id="environment-news">
+    <h2>أخبار البيئة في شمال سيناء</h2>
+    <p>تابع الأخبار والمبادرات والجهود التي تهدف إلى الحفاظ على بيئتنا.</p>
+    <p class="notice">الأخبار المعروضة افتراضية وتجريبية، وليست أخبارًا حقيقية أو محدثة.</p>
+    <div id="newsContainer" class="card-grid"></div>
+</section>
+
+<section id="team">
+    <h2>فريق منصة عين على سيناء</h2>
+    <p>نعمل على نشر الوعي البيئي وتشجيع المشاركة المجتمعية من أجل بيئة أفضل في شمال سيناء.</p>
+
+    <div class="feature-grid">
+        <article class="feature-card">
+            <h3>إدارة المنصة</h3>
+            <p>متابعة تنظيم المحتوى وتطوير المنصة.</p>
+        </article>
+        <article class="feature-card">
+            <h3>مراجعة البلاغات</h3>
+            <p>مراجعة البلاغات قبل اعتمادها.</p>
+        </article>
+        <article class="feature-card">
+            <h3>المشاركة المجتمعية</h3>
+            <p>تشجيع المبادرات البيئية والتعاون.</p>
+        </article>
+    </div>
+</section>
+
+<section id="contact">
+    <h2>تواصل معنا</h2>
+    <p>يمكنك إرسال رسالة أو اقتراح متعلق بالمنصة.</p>
+
+    <label for="contactName">الاسم:</label>
+    <input type="text" id="contactName" maxlength="60" placeholder="اكتب اسمك">
+
+    <label for="contactEmail">البريد الإلكتروني (اختياري):</label>
+    <input type="email" id="contactEmail" placeholder="example@email.com">
+
+    <label for="contactMessage">الرسالة:</label>
+    <textarea id="contactMessage" maxlength="1000" placeholder="اكتب رسالتك أو اقتراحك"></textarea>
+
+    <button type="button" id="sendContact">إرسال الرسالة</button>
+    <p id="contactResult" class="result-message" aria-live="polite"></p>
+    <p class="notice">يتم حفظ الرسائل محليًا في هذا المتصفح فقط، ولا يتم إرسالها إلى بريد إلكتروني.</p>
+</section>
+
+<section id="admin-panel">
+    <h2>لوحة مراجعة البلاغات والحملات</h2>
+    <p class="notice">لوحة تجريبية محلية. لا تحتوي على تسجيل دخول آمن ولا تصلح لإدارة بلاغات حقيقية على الإنترنت.</p>
+
+    <div class="admin-toolbar">
+        <button type="button" id="refreshAdmin">تحديث البيانات</button>
+        <button type="button" id="exportData">تصدير نسخة احتياطية</button>
+    </div>
+
+    <h3>البلاغات الواردة</h3>
+    <div id="adminReports" class="admin-list"></div>
+
+    <h3>إضافة حملة جديدة</h3>
+
+    <label for="campaignTitle">عنوان الحملة:</label>
+    <input type="text" id="campaignTitle" maxlength="100" placeholder="عنوان الحملة">
+
+    <label for="campaignCity">المدينة:</label>
+    <select id="campaignCity">
+        <option value="">اختر المدينة</option>
+        <option value="العريش">العريش</option>
+        <option value="بئر العبد">بئر العبد</option>
+        <option value="الشيخ زويد">الشيخ زويد</option>
+        <option value="رفح">رفح</option>
+        <option value="الحسنة">الحسنة</option>
+        <option value="نخل">نخل</option>
+    </select>
+
+    <label for="campaignArea">المنطقة:</label>
+    <input type="text" id="campaignArea" maxlength="100" placeholder="اسم المنطقة">
+
+    <label for="campaignDescription">وصف الحملة:</label>
+    <textarea id="campaignDescription" maxlength="1000" placeholder="تفاصيل الحملة"></textarea>
+
+    <label for="beforeImage">صورة قبل الحملة:</label>
+    <input type="file" id="beforeImage" accept="image/*">
+
+    <label for="afterImage">صورة بعد الحملة:</label>
+    <input type="file" id="afterImage" accept="image/*">
+
+    <label class="checkbox-label">
+        <input type="checkbox" id="campaignCompleted">
+        تم الانتهاء من الحملة وإضافتها للأرشيف
+    </label>
+
+    <button type="button" id="addCampaign">حفظ الحملة</button>
+    <p id="campaignResult" class="result-message" aria-live="polite"></p>
+
+    <h3>رسائل التواصل</h3>
+    <div id="adminMessages" class="admin-list"></div>
+</section>
+
+<footer class="site-footer">
+    <h2>عين على سيناء</h2>
+    <p>معًا نحافظ على بيئة شمال سيناء ونصنع مستقبلًا أفضل.</p>
+    <p>© 2026 عين على سيناء - جميع الحقوق محفوظة</p>
+</footer>
+
+<script src="script.js"></script>
+
+<script>
+const sidebarToggle = document.getElementById("sidebarToggle");
+const sideMenu = document.getElementById("sideMenu");
+const sidebarClose = document.getElementById("sidebarClose");
+const sidebarOverlay = document.getElementById("sidebarOverlay");
+const sideMenuLinks = document.querySelectorAll(".side-menu-link");
+
+function openSidebar() {
+    sideMenu.classList.add("active");
+    sidebarOverlay.classList.add("active");
+    sidebarToggle.setAttribute("aria-expanded", "true");
+    sideMenu.setAttribute("aria-hidden", "false");
+    document.body.classList.add("sidebar-open");
+}
+
+function closeSidebar() {
+    sideMenu.classList.remove("active");
+    sidebarOverlay.classList.remove("active");
+    sidebarToggle.setAttribute("aria-expanded", "false");
+    sideMenu.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("sidebar-open");
+}
+
+sidebarToggle.addEventListener("click", openSidebar);
+sidebarClose.addEventListener("click", closeSidebar);
+sidebarOverlay.addEventListener("click", closeSidebar);
+
+sideMenuLinks.forEach(link => link.addEventListener("click", closeSidebar));
+
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape") closeSidebar();
+});
+</script>
+
+</body>
+</html>
