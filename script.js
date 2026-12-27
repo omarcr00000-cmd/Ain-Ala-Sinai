@@ -2,6 +2,39 @@
 "use strict";
 
 // ======================================
+// الاتصال بقاعدة بيانات Supabase
+// ======================================
+
+const SUPABASE_URL = "https://gmsjwruqmuscuwrzmlmc.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_ISIr1OfkSm119ZAtO5k35w_m5N_6z5N";
+
+async function sendReportToSupabase(report) {
+    const response = await fetch(`${SUPABASE_URL}/rest/v1/reports`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "apikey": SUPABASE_PUBLISHABLE_KEY,
+            "Authorization": `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
+            "Prefer": "return=minimal"
+        },
+        body: JSON.stringify({
+            report_number: report.number,
+            tracking_token: report.trackingToken,
+            report_type: report.type,
+            city: report.city,
+            area: report.area,
+            description: report.description,
+            status: report.status
+        })
+    });
+
+    if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(errorText || `HTTP ${response.status}`);
+    }
+}
+
+// ======================================
 // أدوات التخزين المحلي
 // ======================================
 
@@ -251,8 +284,10 @@ sendReport.addEventListener("click", async () => {
     const reports = getData("sinaReports");
 
     const number = "SIN-" + Date.now();
+    const trackingToken = crypto.randomUUID();
 
     const report = {
+        trackingToken,
         number,
         name,
         type,
@@ -272,9 +307,34 @@ sendReport.addEventListener("click", async () => {
 
     if (!saveData("sinaReports", reports)) return;
 
+    sendReport.disabled = true;
     reportFormResult.textContent =
-        "تم حفظ البلاغ بنجاح. رقم بلاغك هو: " + number +
-        ". احتفظ بالرقم لمتابعته.";
+        "تم حفظ البلاغ على هذا الجهاز، جارٍ إرساله إلى قاعدة البيانات...";
+
+    let cloudSaved = false;
+
+    try {
+        await sendReportToSupabase(report);
+        cloudSaved = true;
+    } catch (error) {
+        console.error("Supabase report submission failed:", error);
+    } finally {
+        sendReport.disabled = false;
+    }
+
+    if (cloudSaved) {
+        reportFormResult.textContent =
+            "تم إرسال البلاغ إلى قاعدة البيانات بنجاح.\n" +
+            "رقم البلاغ: " + number + "\n" +
+            "رمز المتابعة: " + trackingToken + "\n" +
+            "احتفظ بالرقم والرمز معًا لاستخدامهما في متابعة البلاغ من أي جهاز.";
+    } else {
+        reportFormResult.textContent =
+            "تم حفظ البلاغ على هذا الجهاز فقط، لكن تعذر إرساله إلى قاعدة البيانات.\n" +
+            "رقم البلاغ: " + number + "\n" +
+            "رمز المتابعة: " + trackingToken + "\n" +
+            "لم يتم تأكيد وصول البلاغ إلى الخادم، لذلك لن تعمل المتابعة المشتركة لهذا البلاغ حاليًا.";
+    }
 
     reporterName.value = "";
     problemType.value = "";
@@ -292,6 +352,7 @@ sendReport.addEventListener("click", async () => {
 // ======================================
 
 const reportNumberInput = document.getElementById("reportNumber");
+const trackingTokenInput = document.getElementById("trackingToken");
 const trackButton = document.getElementById("trackButton");
 const trackResult = document.getElementById("trackResult");
 const reportDetailsContent = document.getElementById("reportDetailsContent");
@@ -333,26 +394,97 @@ function showReportDetails(report, target) {
     }
 }
 
-trackButton.addEventListener("click", () => {
+// عرض نتيجة المتابعة المشتركة
+function showCloudReportDetails(report, target) {
+    target.replaceChildren();
+
+    const fields = [
+        ["رقم البلاغ", report.report_number],
+        ["حالة البلاغ", report.status],
+        [
+            "تاريخ التسجيل",
+            report.created_at
+                ? new Date(report.created_at).toLocaleString("ar-EG")
+                : "غير متوفر"
+        ]
+    ];
+
+    fields.forEach(([label, value]) => {
+        const p = document.createElement("p");
+        const strong = document.createElement("strong");
+
+        strong.textContent = label + ": ";
+
+        p.appendChild(strong);
+        p.appendChild(document.createTextNode(value || "غير متوفر"));
+
+        target.appendChild(p);
+    });
+}
+
+trackButton.addEventListener("click", async () => {
     const number = reportNumberInput.value.trim().toUpperCase();
+    const token = trackingTokenInput.value.trim();
 
-    if (!number) {
-        trackResult.textContent = "من فضلك اكتب رقم البلاغ.";
+    if (!number || !token) {
+        trackResult.textContent =
+            "من فضلك اكتب رقم البلاغ ورمز المتابعة معًا.";
+        reportDetailsContent.replaceChildren();
         return;
     }
 
-    const report = getData("sinaReports").find(item =>
-        item.number.toUpperCase() === number
-    );
+    trackButton.disabled = true;
+    trackResult.textContent = "جارٍ البحث عن البلاغ في قاعدة البيانات...";
+    reportDetailsContent.replaceChildren();
 
-    if (!report) {
-        trackResult.textContent = "لم يتم العثور على بلاغ بهذا الرقم.";
-        reportDetailsContent.textContent = "لا توجد تفاصيل لعرضها.";
-        return;
+    try {
+        const response = await fetch(
+            `${SUPABASE_URL}/rest/v1/rpc/track_report`,
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "apikey": SUPABASE_PUBLISHABLE_KEY,
+                    "Authorization": `Bearer ${SUPABASE_PUBLISHABLE_KEY}`
+                },
+                body: JSON.stringify({
+                    p_number: number,
+                    p_token: token
+                })
+            }
+        );
+
+        if (!response.ok) {
+            const errorText = await response.text();
+            throw new Error(errorText || `HTTP ${response.status}`);
+        }
+
+        const data = await response.json();
+
+        if (!Array.isArray(data) || data.length === 0) {
+            trackResult.textContent =
+                "لم يتم العثور على بلاغ مطابق. تأكد من رقم البلاغ ورمز المتابعة.";
+            reportDetailsContent.textContent =
+                "لا توجد بيانات مطابقة لعرضها.";
+            return;
+        }
+
+        trackResult.textContent =
+            "تم العثور على البلاغ بنجاح.";
+
+        showCloudReportDetails(data[0], reportDetailsContent);
+
+    } catch (error) {
+        console.error("Report tracking failed:", error);
+
+        trackResult.textContent =
+            "تعذر الاتصال بقاعدة البيانات. حاول مرة أخرى لاحقًا.";
+
+        reportDetailsContent.textContent =
+            "لم نتمكن من تحميل بيانات البلاغ.";
+    } finally {
+        trackButton.disabled = false;
     }
-
-    trackResult.textContent = "تم العثور على البلاغ. حالته الحالية: " + report.status;
-    showReportDetails(report, reportDetailsContent);
 });
 
 // ======================================
@@ -399,6 +531,7 @@ function renderAdminReports() {
 
         const detailsButton = createElement("button", "عرض التفاصيل");
         detailsButton.type = "button";
+
         detailsButton.addEventListener("click", () => {
             showReportDetails(report, reportDetailsContent);
             document.getElementById("report-details").scrollIntoView({
