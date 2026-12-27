@@ -466,6 +466,90 @@ button:active {
     min-height: 80px;
 }
 
+/* ==================================
+   لوحة تسجيل دخول المسؤول
+================================== */
+
+#adminLogin {
+    max-width: 620px;
+    margin: 45px auto;
+    padding: 35px;
+    background: linear-gradient(145deg, #FFFFFF, #F7F5EC);
+    border: 1px solid rgba(197, 166, 106, 0.5);
+    border-radius: 20px;
+    box-shadow: 0 12px 35px rgba(23, 74, 69, 0.13);
+}
+
+#adminLogin h2 {
+    text-align: center;
+    font-size: 28px;
+    color: #174A45;
+}
+
+#adminLogin h2::after {
+    right: 50%;
+    transform: translateX(50%);
+}
+
+#adminLogin label {
+    color: #174A45;
+    font-size: 15px;
+}
+
+#adminLogin input {
+    background: #FFFFFF;
+    border: 1px solid #D9D3C4;
+    padding: 14px;
+    border-radius: 11px;
+    font-size: 16px;
+}
+
+#adminLogin input:focus {
+    border-color: #C5A66A;
+    box-shadow: 0 0 0 4px rgba(197, 166, 106, 0.15);
+}
+
+#adminLogin button {
+    display: block;
+    width: 100%;
+    margin-top: 10px;
+    padding: 14px;
+    background: linear-gradient(135deg, #174A45, #28665B);
+    border: 1px solid #C5A66A;
+    font-size: 17px;
+}
+
+#adminLogin button:hover {
+    background: linear-gradient(135deg, #28665B, #174A45);
+}
+
+#adminLoginResult {
+    margin-top: 18px;
+    padding: 13px;
+    border-radius: 10px;
+    background: #F7F5EC;
+    border: 1px solid #E8E0CE;
+    overflow-wrap: anywhere;
+    text-align: center;
+}
+
+#adminContent {
+    margin-top: 25px;
+}
+
+#adminLogoutButton {
+    background: #8A2929;
+    border: 1px solid #E6BABA;
+}
+
+#adminLogoutButton:hover {
+    background: #A73535;
+}
+
+/* ==================================
+   نهاية لوحة تسجيل دخول المسؤول
+================================== */
+
 .site-footer {
     background: #10352F;
     color: #FFFFFF;
@@ -784,6 +868,16 @@ body.sidebar-open {
     .card-grid {
         grid-template-columns: 1fr;
         gap: 14px;
+    }
+
+    #adminLogin {
+        width: 94%;
+        padding: 23px 17px;
+        margin: 25px auto;
+    }
+
+    #adminLogin h2 {
+        font-size: 23px;
     }
 
     .site-footer .creator-name {
