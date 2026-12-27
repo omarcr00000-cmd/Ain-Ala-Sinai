@@ -6,7 +6,20 @@
 // ======================================
 
 const SUPABASE_URL = "https://gmsjwruqmuscuwrzmlmc.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_ISIr1OfkSm119ZAtO5k35w_m5N_6z5N";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_ISIr1OfkSm119ZAtO5k35w_m5N";
+
+if (!window.supabase) {
+    throw new Error("تعذر تحميل مكتبة Supabase. تأكد من وجود رابط المكتبة في index.html قبل script.js.");
+}
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_PUBLISHABLE_KEY
+);
+
+// ======================================
+// إرسال البلاغ إلى قاعدة البيانات
+// ======================================
 
 async function sendReportToSupabase(report) {
     const response = await fetch(`${SUPABASE_URL}/rest/v1/reports`, {
@@ -29,10 +42,163 @@ async function sendReportToSupabase(report) {
     });
 
     if (!response.ok) {
-        const errorText = await response.text();
-        throw new Error(errorText || `HTTP ${response.status}`);
+        throw new Error(await response.text() || `HTTP ${response.status}`);
     }
 }
+
+// ======================================
+// تسجيل دخول المسؤول
+// ======================================
+
+const adminLogin = document.getElementById("adminLogin");
+const adminContent = document.getElementById("adminContent");
+const adminEmail = document.getElementById("adminEmail");
+const adminPassword = document.getElementById("adminPassword");
+const adminLoginButton = document.getElementById("adminLoginButton");
+const adminLoginResult = document.getElementById("adminLoginResult");
+const adminLogoutButton = document.getElementById("adminLogoutButton");
+
+let adminIsAuthenticated = false;
+
+function showAdminLoggedOut(message = "") {
+    adminIsAuthenticated = false;
+    adminLogin.hidden = false;
+    adminContent.hidden = true;
+
+    if (adminLoginResult) {
+        adminLoginResult.textContent = message;
+    }
+}
+
+function showAdminLoggedIn() {
+    adminIsAuthenticated = true;
+    adminLogin.hidden = true;
+    adminContent.hidden = false;
+
+    if (adminLoginResult) {
+        adminLoginResult.textContent = "";
+    }
+
+    renderAdminReports();
+    renderMessages();
+    renderCampaigns();
+    renderRatings();
+}
+
+async function verifyAdminUser(user) {
+    if (!user || !user.id) return false;
+
+    const { data, error } = await supabaseClient
+        .from("admin_users")
+        .select("user_id")
+        .eq("user_id", user.id)
+        .maybeSingle();
+
+    if (error) {
+        console.error("Admin verification error:", error);
+        throw error;
+    }
+
+    return Boolean(data);
+}
+
+adminLoginButton.addEventListener("click", async () => {
+    const email = adminEmail.value.trim();
+    const password = adminPassword.value;
+
+    if (!email || !password) {
+        adminLoginResult.textContent =
+            "اكتب البريد الإلكتروني وكلمة المرور أولًا.";
+        return;
+    }
+
+    adminLoginButton.disabled = true;
+    adminLoginResult.textContent = "جارٍ التحقق من بيانات الدخول...";
+
+    try {
+        const { data, error } = await supabaseClient.auth.signInWithPassword({
+            email,
+            password
+        });
+
+        if (error) throw error;
+
+        const isAdmin = await verifyAdminUser(data.user);
+
+        if (!isAdmin) {
+            await supabaseClient.auth.signOut();
+            showAdminLoggedOut("هذا الحساب لا يمتلك صلاحية إدارة المنصة.");
+            adminPassword.value = "";
+            return;
+        }
+
+        adminPassword.value = "";
+        showAdminLoggedIn();
+
+    } catch (error) {
+        console.error("Admin login error:", error);
+        showAdminLoggedOut(
+            "تعذر تسجيل الدخول. راجع البريد وكلمة المرور أو اتصال قاعدة البيانات."
+        );
+        adminPassword.value = "";
+
+    } finally {
+        adminLoginButton.disabled = false;
+    }
+});
+
+adminLogoutButton.addEventListener("click", async () => {
+    adminLogoutButton.disabled = true;
+
+    try {
+        const { error } = await supabaseClient.auth.signOut();
+        if (error) throw error;
+
+        showAdminLoggedOut("تم تسجيل الخروج بنجاح.");
+
+    } catch (error) {
+        console.error("Admin logout error:", error);
+        alert("تعذر تسجيل الخروج. حاول مرة أخرى.");
+
+    } finally {
+        adminLogoutButton.disabled = false;
+    }
+});
+
+async function initializeAdminAuth() {
+    showAdminLoggedOut();
+
+    try {
+        const { data, error } = await supabaseClient.auth.getSession();
+        if (error) throw error;
+
+        const session = data.session;
+
+        if (!session || !session.user) {
+            showAdminLoggedOut();
+            return;
+        }
+
+        const isAdmin = await verifyAdminUser(session.user);
+
+        if (isAdmin) {
+            showAdminLoggedIn();
+        } else {
+            await supabaseClient.auth.signOut();
+            showAdminLoggedOut("هذا الحساب لا يمتلك صلاحية إدارة المنصة.");
+        }
+
+    } catch (error) {
+        console.error("Admin session check error:", error);
+        showAdminLoggedOut("تعذر التحقق من جلسة المسؤول.");
+    }
+}
+
+supabaseClient.auth.onAuthStateChange((event, session) => {
+    if (event === "SIGNED_OUT" || !session) {
+        showAdminLoggedOut();
+    }
+});
 
 // ======================================
 // أدوات التخزين المحلي
@@ -69,14 +235,13 @@ function addImage(parent, source, caption) {
 
     const figure = document.createElement("figure");
     const img = document.createElement("img");
+
     img.src = source;
     img.alt = caption;
     img.loading = "lazy";
 
-    const figcaption = createElement("figcaption", caption);
-
     figure.appendChild(img);
-    figure.appendChild(figcaption);
+    figure.appendChild(createElement("figcaption", caption));
     parent.appendChild(figure);
 }
 
@@ -98,10 +263,8 @@ function readImage(file) {
         }
 
         const reader = new FileReader();
-
         reader.onload = () => resolve(reader.result);
         reader.onerror = () => reject(new Error("تعذر قراءة الصورة."));
-
         reader.readAsDataURL(file);
     });
 }
@@ -154,29 +317,22 @@ const areas = {
     ],
 
     "نخل": [
-        "مدينة نخل",
-        "قرية بئر جريد", "الغرابة", "الأثلة",
+        "مدينة نخل", "قرية بئر جريد", "الغرابة", "الأثلة",
         "قرية التمد", "المشتى", "الطيبة", "البدع",
-        "حقل", "الحية", "أم غرقدة",
-        "قرية الكنتلا", "مفارق رأس النقب", "سلام",
-        "خضاضخ", "الخميلة", "البيضا", "الغويل",
-        "الدابة", "الهسمة",
-        "قرية الخفجة", "الكحيف", "عبيد الله",
-        "ضيف الله", "أبو مربعي",
-        "قرية السلام", "المطيع", "أبو روشة",
+        "حقل", "الحية", "أم غرقدة", "قرية الكنتلا",
+        "مفارق رأس النقب", "سلام", "خضاضخ", "الخميلة",
+        "البيضا", "الغويل", "الدابة", "الهسمة",
+        "قرية الخفجة", "الكحيف", "عبيد الله", "ضيف الله",
+        "أبو مربعي", "قرية السلام", "المطيع", "أبو روشة",
         "جلبانة", "الرواق", "روضة الخدم", "الخصيص",
         "قرية النبيلة", "الشياحة", "أبو جريدة", "بدر",
-        "قرية صدر الحيطان", "بئر 3", "بئر 4",
-        "بئر 5", "الصفا",
-        "قرية وادي الحاج", "أبو صوان", "المرشدة",
-        "الفريشات", "ممر مثلا",
-        "قرية البروك",
-        "قرية الرد (عين طوية سابقًا)",
-        "تجمع طويل الحامض", "تجمع الخفجة",
-        "تجمع النثيلة 1", "تجمع النثيلة 2",
-        "تجمع أبو رصاصة", "تجمع طيبة التمد",
-        "منطقة المطيلع", "منطقة أبو روث",
-        "تجمع البيضاء", "بئر 7", "بئر 8"
+        "قرية صدر الحيطان", "بئر 3", "بئر 4", "بئر 5",
+        "الصفا", "قرية وادي الحاج", "أبو صوان", "المرشدة",
+        "الفريشات", "ممر مثلا", "قرية البروك",
+        "قرية الرد (عين طوية سابقًا)", "تجمع طويل الحامض",
+        "تجمع الخفجة", "تجمع النثيلة 1", "تجمع النثيلة 2",
+        "تجمع أبو رصاصة", "تجمع طيبة التمد", "منطقة المطيلع",
+        "منطقة أبو روث", "تجمع البيضاء", "بئر 7", "بئر 8"
     ]
 };
 
@@ -282,7 +438,6 @@ sendReport.addEventListener("click", async () => {
     }
 
     const reports = getData("sinaReports");
-
     const number = "SIN-" + Date.now();
     const trackingToken = crypto.randomUUID();
 
@@ -304,7 +459,6 @@ sendReport.addEventListener("click", async () => {
     };
 
     reports.push(report);
-
     if (!saveData("sinaReports", reports)) return;
 
     sendReport.disabled = true;
@@ -373,6 +527,7 @@ function showReportDetails(report, target) {
     fields.forEach(([label, value]) => {
         const p = document.createElement("p");
         const strong = document.createElement("strong");
+
         strong.textContent = label + ": ";
         p.appendChild(strong);
         p.appendChild(document.createTextNode(value || "غير متوفر"));
@@ -394,7 +549,6 @@ function showReportDetails(report, target) {
     }
 }
 
-// عرض نتيجة المتابعة المشتركة
 function showCloudReportDetails(report, target) {
     target.replaceChildren();
 
@@ -414,10 +568,8 @@ function showCloudReportDetails(report, target) {
         const strong = document.createElement("strong");
 
         strong.textContent = label + ": ";
-
         p.appendChild(strong);
         p.appendChild(document.createTextNode(value || "غير متوفر"));
-
         target.appendChild(p);
     });
 }
@@ -455,8 +607,7 @@ trackButton.addEventListener("click", async () => {
         );
 
         if (!response.ok) {
-            const errorText = await response.text();
-            throw new Error(errorText || `HTTP ${response.status}`);
+            throw new Error(await response.text() || `HTTP ${response.status}`);
         }
 
         const data = await response.json();
@@ -469,26 +620,23 @@ trackButton.addEventListener("click", async () => {
             return;
         }
 
-        trackResult.textContent =
-            "تم العثور على البلاغ بنجاح.";
-
+        trackResult.textContent = "تم العثور على البلاغ بنجاح.";
         showCloudReportDetails(data[0], reportDetailsContent);
 
     } catch (error) {
         console.error("Report tracking failed:", error);
-
         trackResult.textContent =
             "تعذر الاتصال بقاعدة البيانات. حاول مرة أخرى لاحقًا.";
-
         reportDetailsContent.textContent =
             "لم نتمكن من تحميل بيانات البلاغ.";
+
     } finally {
         trackButton.disabled = false;
     }
 });
 
 // ======================================
-// لوحة مراجعة البلاغات
+// لوحة مراجعة البلاغات المشتركة والمحلية
 // ======================================
 
 const adminReports = document.getElementById("adminReports");
@@ -508,57 +656,216 @@ function statusClass(status) {
     return "status";
 }
 
-function renderAdminReports() {
+// تحميل البلاغات المشتركة من Supabase
+async function getCloudReports() {
+    const { data, error } = await supabaseClient.rpc("admin_list_reports");
+
+    if (error) {
+        console.error("Loading cloud reports failed:", error);
+        throw error;
+    }
+
+    return Array.isArray(data) ? data : [];
+}
+
+// تحديث حالة بلاغ مشترك
+async function updateCloudReportStatus(number, newStatus) {
+    const { data, error } = await supabaseClient.rpc(
+        "admin_update_report_status",
+        {
+            p_number: number,
+            p_status: newStatus
+        }
+    );
+
+    if (error) {
+        console.error("Cloud status update failed:", error);
+        throw error;
+    }
+
+    if (data !== true) {
+        throw new Error("لم يتم العثور على البلاغ أو لم يتم تحديث حالته.");
+    }
+
+    return true;
+}
+
+function createStatusSelect(currentStatus, onChange) {
+    const select = document.createElement("select");
+    select.setAttribute("aria-label", "تغيير حالة البلاغ");
+
+    reportStatuses.forEach(statusText => {
+        const option = document.createElement("option");
+        option.value = statusText;
+        option.textContent = statusText;
+        option.selected = currentStatus === statusText;
+        select.appendChild(option);
+    });
+
+    select.addEventListener("change", () => {
+        onChange(select.value, select);
+    });
+
+    return select;
+}
+
+function createCloudReportCard(report) {
+    const card = createElement("article", undefined, "admin-card");
+
+    card.appendChild(createElement("h4", report.report_number));
+    card.appendChild(createElement("p", "نوع المشكلة: " + report.report_type));
+    card.appendChild(createElement("p", "المدينة: " + report.city));
+    card.appendChild(createElement("p", "المنطقة: " + report.area));
+    card.appendChild(createElement(
+        "p",
+        "التاريخ: " + new Date(report.created_at).toLocaleString("ar-EG")
+    ));
+
+    card.appendChild(createElement(
+        "span",
+        report.status,
+        statusClass(report.status)
+    ));
+
+    const detailsButton = createElement("button", "عرض التفاصيل");
+    detailsButton.type = "button";
+
+    detailsButton.addEventListener("click", () => {
+        showCloudReportDetails(report, reportDetailsContent);
+
+        document.getElementById("report-details").scrollIntoView({
+            behavior: "smooth"
+        });
+    });
+
+    card.appendChild(detailsButton);
+
+    const select = createStatusSelect(report.status, async (newStatus, control) => {
+        control.disabled = true;
+
+        try {
+            await updateCloudReportStatus(report.report_number, newStatus);
+            await renderAdminReports();
+        } catch (error) {
+            console.error(error);
+            alert("تعذر تحديث حالة البلاغ: " + error.message);
+            control.value = report.status;
+        } finally {
+            control.disabled = false;
+        }
+    });
+
+    card.appendChild(select);
+    return card;
+}
+
+function createLocalReportCard(report) {
+    const card = createElement("article", undefined, "admin-card");
+
+    card.appendChild(createElement("h4", report.number));
+    card.appendChild(createElement("p", "المشكلة: " + report.type));
+    card.appendChild(createElement(
+        "p",
+        "الموقع: " + report.city + " - " + report.area
+    ));
+    card.appendChild(createElement("p", "التاريخ: " + report.date));
+
+    card.appendChild(createElement(
+        "span",
+        report.status,
+        statusClass(report.status)
+    ));
+
+    const detailsButton = createElement("button", "عرض التفاصيل");
+    detailsButton.type = "button";
+
+    detailsButton.addEventListener("click", () => {
+        showReportDetails(report, reportDetailsContent);
+
+        document.getElementById("report-details").scrollIntoView({
+            behavior: "smooth"
+        });
+    });
+
+    card.appendChild(detailsButton);
+
+    const select = createStatusSelect(report.status, (newStatus, control) => {
+        updateReportStatus(report.number, newStatus);
+        control.value = newStatus;
+    });
+
+    card.appendChild(select);
+    return card;
+}
+
+async function renderAdminReports() {
     adminReports.replaceChildren();
 
-    const reports = getData("sinaReports");
-
-    if (!reports.length) {
-        adminReports.textContent = "لا توجد بلاغات حتى الآن.";
+    if (!adminIsAuthenticated) {
+        adminReports.textContent = "سجل دخول المسؤول لعرض البلاغات.";
         return;
     }
 
-    reports.slice().reverse().forEach(report => {
-        const card = createElement("article", undefined, "admin-card");
+    adminReports.textContent = "جارٍ تحميل البلاغات المشتركة...";
 
-        card.appendChild(createElement("h4", report.number));
-        card.appendChild(createElement("p", "المشكلة: " + report.type));
-        card.appendChild(createElement("p", "الموقع: " + report.city + " - " + report.area));
-        card.appendChild(createElement("p", "التاريخ: " + report.date));
+    let cloudReports = [];
+    let cloudError = null;
 
-        const status = createElement("span", report.status, statusClass(report.status));
-        card.appendChild(status);
+    try {
+        cloudReports = await getCloudReports();
+    } catch (error) {
+        cloudError = error;
+    }
 
-        const detailsButton = createElement("button", "عرض التفاصيل");
-        detailsButton.type = "button";
+    adminReports.replaceChildren();
 
-        detailsButton.addEventListener("click", () => {
-            showReportDetails(report, reportDetailsContent);
-            document.getElementById("report-details").scrollIntoView({
-                behavior: "smooth"
+    if (cloudError) {
+        adminReports.appendChild(createElement(
+            "p",
+            "تعذر تحميل البلاغات المشتركة: " + cloudError.message
+        ));
+    } else {
+        adminReports.appendChild(createElement(
+            "h3",
+            "البلاغات المشتركة من قاعدة البيانات"
+        ));
+
+        if (!cloudReports.length) {
+            adminReports.appendChild(createElement(
+                "p",
+                "لا توجد بلاغات مشتركة حتى الآن."
+            ));
+        } else {
+            cloudReports.forEach(report => {
+                adminReports.appendChild(createCloudReportCard(report));
             });
+        }
+    }
+
+    // عرض البلاغات المحلية التي لم تُرسل إلى قاعدة البيانات
+    const cloudNumbers = new Set(
+        cloudReports.map(report => report.report_number)
+    );
+
+    const localReports = getData("sinaReports").filter(
+        report => !cloudNumbers.has(report.number)
+    );
+
+    adminReports.appendChild(createElement(
+        "h3",
+        "البلاغات المحلية على هذا الجهاز فقط"
+    ));
+
+    if (!localReports.length) {
+        adminReports.appendChild(createElement(
+            "p",
+            "لا توجد بلاغات محلية إضافية."
+        ));
+    } else {
+        localReports.slice().reverse().forEach(report => {
+            adminReports.appendChild(createLocalReportCard(report));
         });
-
-        card.appendChild(detailsButton);
-
-        const select = document.createElement("select");
-        select.setAttribute("aria-label", "تغيير حالة البلاغ");
-
-        reportStatuses.forEach(statusText => {
-            const option = document.createElement("option");
-            option.value = statusText;
-            option.textContent = statusText;
-            option.selected = report.status === statusText;
-            select.appendChild(option);
-        });
-
-        select.addEventListener("change", () => {
-            updateReportStatus(report.number, select.value);
-        });
-
-        card.appendChild(select);
-        adminReports.appendChild(card);
-    });
+    }
 }
 
 function updateReportStatus(number, newStatus) {
@@ -584,7 +891,7 @@ function updateReportStatus(number, newStatus) {
 }
 
 // ======================================
-// تقييم المناطق
+// تقييم المناطق - تخزين محلي
 // ======================================
 
 const submitRating = document.getElementById("submitRating");
@@ -603,7 +910,8 @@ submitRating.addEventListener("click", () => {
     const notes = ratingNotes.value.trim();
 
     if (!city || !area || !selectedRating) {
-        ratingResult.textContent = "من فضلك اختر المدينة والمنطقة والتقييم.";
+        ratingResult.textContent =
+            "من فضلك اختر المدينة والمنطقة والتقييم.";
         return;
     }
 
@@ -619,7 +927,8 @@ submitRating.addEventListener("click", () => {
 
     if (!saveData("sinaRatings", ratings)) return;
 
-    ratingResult.textContent = "تم حفظ تقييمك بنجاح، شكرًا لمشاركتك!";
+    ratingResult.textContent =
+        "تم حفظ تقييمك بنجاح، شكرًا لمشاركتك!";
 
     ratingCity.value = "";
     fillAreas(ratingCity, ratingArea);
@@ -657,15 +966,21 @@ function renderRatings() {
         const card = createElement("article", undefined, "rating-card");
 
         card.appendChild(createElement("h3", name));
-        card.appendChild(createElement("p", "متوسط التقييم: " + average.toFixed(1) + " من 5"));
-        card.appendChild(createElement("p", "عدد التقييمات: " + data.count));
+        card.appendChild(createElement(
+            "p",
+            "متوسط التقييم: " + average.toFixed(1) + " من 5"
+        ));
+        card.appendChild(createElement(
+            "p",
+            "عدد التقييمات: " + data.count
+        ));
 
         ratingsOverview.appendChild(card);
     });
 }
 
 // ======================================
-// أخبار البيئة
+// أخبار البيئة - محتوى تجريبي
 // ======================================
 
 const newsContainer = document.getElementById("newsContainer");
@@ -701,12 +1016,11 @@ function displayNews() {
 }
 
 // ======================================
-// إدارة الحملات وأرشيفها
+// إدارة الحملات وأرشيفها - تخزين محلي
 // ======================================
 
 const campaignsContainer = document.getElementById("campaignsContainer");
 const campaignArchive = document.getElementById("campaignArchive");
-
 const addCampaignButton = document.getElementById("addCampaign");
 const campaignResult = document.getElementById("campaignResult");
 
@@ -721,7 +1035,8 @@ async function addCampaign() {
     const completed = document.getElementById("campaignCompleted").checked;
 
     if (!title || !city || !area || !description) {
-        campaignResult.textContent = "أكمل عنوان الحملة والمدينة والمنطقة والوصف.";
+        campaignResult.textContent =
+            "أكمل عنوان الحملة والمدينة والمنطقة والوصف.";
         return;
     }
 
@@ -745,7 +1060,7 @@ async function addCampaign() {
 
         if (!saveData("sinaCampaigns", campaigns)) return;
 
-        campaignResult.textContent = "تم حفظ الحملة بنجاح.";
+        campaignResult.textContent = "تم حفظ الحملة محليًا بنجاح.";
 
         document.getElementById("campaignTitle").value = "";
         document.getElementById("campaignCity").value = "";
@@ -756,6 +1071,7 @@ async function addCampaign() {
         document.getElementById("campaignCompleted").checked = false;
 
         renderCampaigns();
+
     } catch (error) {
         campaignResult.textContent = error.message;
     }
@@ -783,7 +1099,8 @@ function renderCampaigns() {
     }
 
     if (!completed.length) {
-        campaignArchive.textContent = "لا توجد حملات مكتملة في الأرشيف حتى الآن.";
+        campaignArchive.textContent =
+            "لا توجد حملات مكتملة في الأرشيف حتى الآن.";
     }
 
     active.forEach(campaign => {
@@ -799,11 +1116,15 @@ function createCampaignCard(campaign) {
     const card = createElement("article", undefined, "campaign-card");
 
     card.appendChild(createElement("h3", campaign.title));
-    card.appendChild(createElement("p", "الموقع: " + campaign.city + " - " + campaign.area));
+    card.appendChild(createElement(
+        "p",
+        "الموقع: " + campaign.city + " - " + campaign.area
+    ));
     card.appendChild(createElement("p", campaign.description));
     card.appendChild(createElement("p", "التاريخ: " + campaign.date));
 
     const images = createElement("div", undefined, "campaign-images");
+
     addImage(images, campaign.before, "قبل الحملة");
     addImage(images, campaign.after, "بعد الحملة");
 
@@ -821,7 +1142,7 @@ function createCampaignCard(campaign) {
 }
 
 // ======================================
-// رسائل التواصل
+// رسائل التواصل - تخزين محلي
 // ======================================
 
 const sendContact = document.getElementById("sendContact");
@@ -848,7 +1169,8 @@ sendContact.addEventListener("click", () => {
 
     if (!saveData("sinaMessages", messages)) return;
 
-    contactResult.textContent = "تم حفظ رسالتك محليًا. شكرًا لتواصلك.";
+    contactResult.textContent =
+        "تم حفظ رسالتك محليًا. شكرًا لتواصلك.";
 
     document.getElementById("contactName").value = "";
     document.getElementById("contactEmail").value = "";
@@ -864,7 +1186,8 @@ function renderMessages() {
     const messages = getData("sinaMessages");
 
     if (!messages.length) {
-        container.textContent = "لا توجد رسائل حتى الآن.";
+        container.textContent =
+            "لا توجد رسائل محفوظة محليًا حتى الآن.";
         return;
     }
 
@@ -872,7 +1195,10 @@ function renderMessages() {
         const card = createElement("article", undefined, "message-card");
 
         card.appendChild(createElement("h4", message.name));
-        card.appendChild(createElement("p", "البريد: " + (message.email || "غير متوفر")));
+        card.appendChild(createElement(
+            "p",
+            "البريد: " + (message.email || "غير متوفر")
+        ));
         card.appendChild(createElement("p", message.message));
         card.appendChild(createElement("small", message.date));
 
@@ -884,15 +1210,24 @@ function renderMessages() {
 // تحديث لوحة الإدارة
 // ======================================
 
-document.getElementById("refreshAdmin").addEventListener("click", () => {
-    renderAdminReports();
-    renderMessages();
-    renderCampaigns();
-    renderRatings();
+document.getElementById("refreshAdmin").addEventListener("click", async () => {
+    if (!adminIsAuthenticated) return;
+
+    const refreshButton = document.getElementById("refreshAdmin");
+    refreshButton.disabled = true;
+
+    try {
+        await renderAdminReports();
+        renderMessages();
+        renderCampaigns();
+        renderRatings();
+    } finally {
+        refreshButton.disabled = false;
+    }
 });
 
 // ======================================
-// تصدير نسخة احتياطية من البيانات
+// تصدير نسخة احتياطية من البيانات المحلية
 // ======================================
 
 document.getElementById("exportData").addEventListener("click", () => {
@@ -931,3 +1266,5 @@ renderAdminReports();
 renderRatings();
 renderCampaigns();
 renderMessages();
+
+initializeAdminAuth();
