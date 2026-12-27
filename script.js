@@ -1271,7 +1271,6 @@ fillAreas(locationSelect, areaSelect);
 fillAreas(ratingCity, ratingArea);
 
 displayNews();
-renderAdminReports();
 renderRatings();
 renderCampaigns();
 renderMessages();
