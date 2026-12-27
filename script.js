@@ -22,15 +22,9 @@ const supabaseClient = window.supabase.createClient(
 // ======================================
 
 async function sendReportToSupabase(report) {
-    const response = await fetch(`${SUPABASE_URL}/rest/v1/reports`, {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-            "apikey": SUPABASE_PUBLISHABLE_KEY,
-            "Authorization": `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
-            "Prefer": "return=minimal"
-        },
-        body: JSON.stringify({
+    const { error } = await supabaseClient
+        .from("reports")
+        .insert({
             report_number: report.number,
             tracking_token: report.trackingToken,
             report_type: report.type,
@@ -38,11 +32,11 @@ async function sendReportToSupabase(report) {
             area: report.area,
             description: report.description,
             status: report.status
-        })
-    });
+        });
 
-    if (!response.ok) {
-        throw new Error(await response.text() || `HTTP ${response.status}`);
+    if (error) {
+        console.error("Supabase report submission failed:", error);
+        throw error;
     }
 }
 
@@ -656,7 +650,6 @@ function statusClass(status) {
     return "status";
 }
 
-// تحميل البلاغات المشتركة من Supabase
 async function getCloudReports() {
     const { data, error } = await supabaseClient.rpc("admin_list_reports");
 
@@ -668,7 +661,6 @@ async function getCloudReports() {
     return Array.isArray(data) ? data : [];
 }
 
-// تحديث حالة بلاغ مشترك
 async function updateCloudReportStatus(number, newStatus) {
     const { data, error } = await supabaseClient.rpc(
         "admin_update_report_status",
@@ -842,7 +834,6 @@ async function renderAdminReports() {
         }
     }
 
-    // عرض البلاغات المحلية التي لم تُرسل إلى قاعدة البيانات
     const cloudNumbers = new Set(
         cloudReports.map(report => report.report_number)
     );
