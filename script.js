@@ -1026,26 +1026,35 @@ async function renderRatings() {
 }
 
 // ======================================
-// أخبار البيئة - محتوى تجريبي
+// أخبار البيئة - أخبار منشورة من مصادر صحفية
 // ======================================
 
 const newsContainer = document.getElementById("newsContainer");
 
 const environmentalNews = [
     {
-        title: "حملات النظافة والتجميل",
-        description: "محتوى تعريفي تجريبي عن حملات النظافة التي تهدف إلى تحسين المظهر الحضاري لشوارع ومناطق شمال سيناء.",
-        source: "محتوى تجريبي - ليس خبرًا منشورًا"
+        title: "توريد 1350 شجرة لشمال سيناء ضمن مبادرة 100 مليون شجرة",
+        date: "5 ديسمبر 2026",
+        description:
+            "جهود لدعم المساحات الخضراء في شمال سيناء، من خلال توريد 1350 شجرة من نوعي التيكوما والجاكرندا، تمهيدًا لزراعتها في الميادين والمدارس والطرق ودور الرعاية.",
+        source: "اليوم السابع",
+        url: "https://www.youm7.com/story/2026/12/5/جهود-الدولة-فى-الزراعة-بشمال-سيناء-مساحات-خضراء-جديدة-ضمن/7635982"
     },
     {
-        title: "مبادرات التشجير",
-        description: "محتوى تعريفي تجريبي عن المبادرات التي تشجع على زراعة الأشجار وزيادة المساحات الخضراء.",
-        source: "محتوى تجريبي - ليس خبرًا منشورًا"
+        title: "حملات نظافة مكثفة في مدينة نخل",
+        date: "28 نوفمبر 2026",
+        description:
+            "تواصل الوحدة المحلية بمدينة نخل تنفيذ حملات ميدانية لرفع المخلفات وتنظيف الشوارع، بهدف تحسين المظهر الحضاري والحفاظ على البيئة.",
+        source: "سيناء نيوز",
+        url: "https://www.sinai.news/sinai/حملات-نظافة-مكثفة-في-نخل-تحرك-ميداني-لرفع-المخلفات-وتحسين-المظهر-الحضاري/"
     },
     {
-        title: "التوعية البيئية",
-        description: "محتوى تعريفي تجريبي عن الأنشطة التي تساعد في نشر الوعي البيئي وتشجيع المشاركة المجتمعية.",
-        source: "محتوى تجريبي - ليس خبرًا منشورًا"
+        title: "حملة نظافة بمحيط معبر رفح البري",
+        date: "12 ديسمبر 2026",
+        description:
+            "نفذت رئاسة مركز ومدينة رفح حملة نظافة بمحيط المعبر البري، شملت رفع المخلفات والقمامة وكنس وتمهيد الطرق والمداخل وتنظيف الساحات.",
+        source: "بوابة الشروق",
+        url: "https://www.shorouknews.com/news/view.aspx?cdate=12122026&id=a7803ce2-b5d8-4cf2-8adb-f41dab930469"
     }
 ];
 
@@ -1054,9 +1063,28 @@ function displayNews() {
 
     environmentalNews.forEach(news => {
         const article = createElement("article", undefined, "news-card");
+
         article.appendChild(createElement("h3", news.title));
         article.appendChild(createElement("p", news.description));
-        article.appendChild(createElement("small", news.source));
+
+        article.appendChild(createElement(
+            "small",
+            "تاريخ النشر: " + news.date
+        ));
+
+        article.appendChild(createElement(
+            "p",
+            "المصدر: " + news.source
+        ));
+
+        const sourceLink = document.createElement("a");
+        sourceLink.textContent = "قراءة الخبر الأصلي";
+        sourceLink.href = news.url;
+        sourceLink.target = "_blank";
+        sourceLink.rel = "noopener noreferrer";
+        sourceLink.setAttribute("aria-label", "قراءة الخبر الأصلي من " + news.source);
+
+        article.appendChild(sourceLink);
         newsContainer.appendChild(article);
     });
 }
